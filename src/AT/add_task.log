@@ -1,0 +1,71 @@
+Скрябина София, гр.3385
+
+#who
+veggie@SECOND:~/Desktop/oc/trace$ who
+veggie   tty2         2025-04-25 23:19 (tty2)
+
+#date
+veggie@SECOND:~/Desktop/oc/trace$ date
+Сб 26 апр 2025 00:14:29 +12
+
+veggie@SECOND:~/Desktop/oc/trace$ uname -a
+Linux SECOND 6.8.0-57-generic #59~22.04.1-Ubuntu SMP PREEMPT_DYNAMIC Wed Mar 19 17:07:41 UTC 2 x86_64 x86_64 x86_64 GNU/Linux
+
+Для анализа с помощью LTTng используются системные вызовы и события, связанные с файловыми дескрипторами (fd), а также дополнительные аспекты, такие как ошибки, сигналы и использование ресурсов:
+pipe_created — фиксируется при создании анонимного канала (pipe), сохраняет дескрипторы чтения (read_fd), записи (write_fd) и идентификатор процесса (pid).
+fifo_created — регистрирует создание именованного канала (FIFO), включая путь (path), pid и права доступа (mode).
+fd_opened — сообщает об открытии файла или FIFO, фиксируя дескриптор (fd), путь (path), флаги открытия (flags) и pid.
+fd_closed — фиксирует закрытие файлового дескриптора, указывая fd, pid и тип канала (pipe или fifo).
+data_transferred — регистрирует передачу данных через дескриптор, включая fd, pid, направление (read или write) и размер данных (size).
+syscall_error — фиксирует ошибки системных вызовов, связанных с файловыми дескрипторами, сохраняя pid, имя системного вызова (syscall_name), код ошибки (errno) и описание ошибки (error_desc).
+resource_usage — отслеживает использование ресурсов процессом, включая pid, тип операции (operation), время CPU (cpu_time) и объём используемой памяти (memory_used).
+
+Pipe-example.c: Создаётся pipe с помощью pipe(fd), формируя два дескриптора: fd[0] для чтения и fd[1] для записи. Через fork() создаётся дочерний процесс. Родительский процесс закрывает дескриптор чтения, записывает сообщение в pipe и закрывает дескриптор записи. Дочерний процесс закрывает дескриптор записи, читает сообщение из pipe, выводит его и закрывает дескриптор чтения. Все эти действия сопровождаются трассировкой через соответствующие точки (pipe_created, fd_opened, data_transferred, fd_closed). Дополнительно фиксируются возможные ошибки системных вызовов через syscall_error и использование ресурсов через resource_usage.
+
+Fifo-example.c: Дочерний процесс открывает FIFO для чтения и ожидает данных. Родительский процесс открывает FIFO для записи, отправляет сообщение и закрывает дескриптор. Дочерний процесс читает сообщение, выводит его и закрывает дескриптор. Все операции — создание, открытие, передача данных и закрытие — трассируются через точки fifo_created, fd_opened, data_transferred и fd_closed. Ошибки системных вызовов, если они возникают, фиксируются через syscall_error. Использование ресурсов (CPU и память) для операций с FIFO отслеживается через resource_usage.
+
+#Сборка программ
+veggie@SECOND:~/Desktop/oc/trace$ make
+gcc -Wall -Wextra -I. -g -o pipe-example pipe-example.c -llttng-ust -ldl
+gcc -Wall -Wextra -I. -g -o fifo-example fifo-example.c -llttng-ust -ldl
+
+#Запуск скрипта (для удобства)
+Скрипт автоматизирует трассировку:
+Удаляет старую сессию LTTng. Создаёт новую, включает события fd_tracing:*. Добавляет контекст (имя процесса, pid), запускает трассировку. Выполняет обе программы по очереди с задержкой для более удобного отслеживания. Останавливает трассировку и конвертирует лог в читаемый файл full_trace_out.
+
+veggie@SECOND:~/Desktop/oc/trace$ ./trace-fd.sh 
+Session full_fd_tracing created.
+Traces will be output to /tmp/lttng-traces-full
+ust event fd_tracing:* created in channel channel0
+Error: pid: UST invalid context
+ust context procname added to all channels
+Tracing started for session full_fd_tracing
+Child received: Test pipe message
+Child received: Test fifo message
+Waiting for data availability
+Tracing stopped for session full_fd_tracing
+Destroying session full_fd_tracing..
+Session full_fd_tracing destroyed
+Полная трассировка сохранена в full_trace_out
+
+#Содержание сформированного лога:
+[00:52:47.881783751] (+?.?????????) SECOND fd_tracing:pipe_created: { cpu_id = 0 }, { procname = "pipe-example" }, { read_fd_field = 14, write_fd_field = 15, pid_field = 24402 }
+[00:52:47.881974551] (+0.000190800) SECOND fd_tracing:fd_closed: { cpu_id = 0 }, { procname = "pipe-example" }, { fd_field = 14, pid_field = 24402, type_field = "pipe read end" }
+[00:52:47.881983490] (+0.000008939) SECOND fd_tracing:data_transferred: { cpu_id = 0 }, { procname = "pipe-example" }, { fd_field = 15, pid_field = 24402, direction_field = "write", size_field = 18 }
+[00:52:47.881986004] (+0.000002514) SECOND fd_tracing:fd_closed: { cpu_id = 0 }, { procname = "pipe-example" }, { fd_field = 15, pid_field = 24402, type_field = "pipe write end" }
+[00:52:47.882836643] (+0.000850639) SECOND fd_tracing:fd_closed: { cpu_id = 0 }, { procname = "pipe-example" }, { fd_field = 15, pid_field = 24405, type_field = "pipe write end" }
+[00:52:47.882855080] (+0.000018437) SECOND fd_tracing:data_transferred: { cpu_id = 0 }, { procname = "pipe-example" }, { fd_field = 14, pid_field = 24405, direction_field = "read", size_field = 18 }
+[00:52:47.882902012] (+0.000046932) SECOND fd_tracing:fd_closed: { cpu_id = 0 }, { procname = "pipe-example" }, { fd_field = 14, pid_field = 24405, type_field = "pipe read end" }
+
+[00:52:48.407490047] (+0.524588035) SECOND fd_tracing:fifo_created: { cpu_id = 0 }, { procname = "fifo-example" }, { path_field = "/tmp/myfifo", pid_field = 24407, mode_field = 438 }
+[00:52:48.412169816] (+0.004679769) SECOND fd_tracing:fd_opened: { cpu_id = 0 }, { procname = "fifo-example" }, { fd_field = 14, path_field = "/tmp/myfifo", flags_field = 0, pid_field = 24410 }
+[00:52:48.412249712] (+0.000079896) SECOND fd_tracing:fd_opened: { cpu_id = 0 }, { procname = "fifo-example" }, { fd_field = 14, path_field = "/tmp/myfifo", flags_field = 1, pid_field = 24407 }
+[00:52:48.412325976] (+0.000076264) SECOND fd_tracing:data_transferred: { cpu_id = 0 }, { procname = "fifo-example" }, { fd_field = 14, pid_field = 24410, direction_field = "read", size_field = 18 }
+[00:52:48.412434925] (+0.000108949) SECOND fd_tracing:fd_closed: { cpu_id = 0 }, { procname = "fifo-example" }, { fd_field = 14, pid_field = 24410, type_field = "fifo" }
+[00:52:48.414863923] (+0.002428998) SECOND fd_tracing:data_transferred: { cpu_id = 0 }, { procname = "fifo-example" }, { fd_field = 14, pid_field = 24407, direction_field = "write", size_field = 18 }
+[00:52:48.414920074] (+0.000056151) SECOND fd_tracing:fd_closed: { cpu_id = 0 }, { procname = "fifo-example" }, { fd_field = 14, pid_field = 24407, type_field = "fifo" }
+
+#Анализ сформированного лога:
+Pipe: Для анонимного канала событие pipe_created фиксирует создание канала в процессе с PID 24402, создавая дескрипторы чтения (14) и записи (15). Родительский процесс (PID 24402) закрывает дескриптор чтения (fd_closed, fd=14), записывает 18 байт в канал (data_transferred, fd=15, write), и закрывает дескриптор записи (fd_closed, fd=15). Дочерний процесс (PID 24405) закрывает дескриптор записи (fd_closed, fd=15), читает 18 байт из канала (data_transferred, fd=14, read) и закрывает дескриптор чтения (fd_closed, fd=14). Если возникают ошибки (например, переполнение буфера pipe), они регистрируются через syscall_error. Использование ресурсов, таких как время CPU и память, фиксируется через resource_usage для каждой операции.
+
+FIFO: Для именованного канала событие fifo_created регистрирует создание FIFO процессом с PID 24407 по пути /tmp/myfifo с правами доступа 0666. После fork() дочерний процесс (PID 24410) открывает FIFO для чтения (fd_opened, fd=14, flags=O_RDONLY), а родительский процесс (PID 24407) открывает FIFO для записи (fd_opened, fd=14, flags=O_WRONLY). Дочерний процесс читает 18 байт (data_transferred, fd=14, read) и закрывает дескриптор (fd_closed, fd=14). Родитель записывает 18 байт (data_transferred, fd=14, write) и закрывает дескриптор (fd_closed, fd=14). Ошибки, такие как недоступность файла FIFO, фиксируются через syscall_error. Использование ресурсов для операций с FIFO отслеживается через resource_usage

@@ -1,0 +1,729 @@
+#date
+veggie@SECOND:~/Desktop/oc$ date
+Ср 12 мар 2025 05:22:59 +12
+
+#who
+veggie@SECOND:~/Desktop/oc$ who
+veggie   tty2         2025-03-12 04:47 (tty2)
+
+#lshw
+veggie@SECOND:~/Desktop/oc$ sudo lshw                    
+    описание: Project-Id-Version: lshwReport-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>PO-Revision-Date: 2015-01-21 09:55+0000Last-Translator: Aleksey Kabanov <Unknown>Language-Team: Russian <ru@li.org>MIME-Version: 1.0Content-Type: text/plain; charset=UTF-8Content-Transfer-Encoding: 8bitX-Launchpad-Export-Date: 2024-02-12 11:07+0000X-Generator: Launchpad (build 9643586c585856148a18782148972ae9c1179d06)Language: ru_RU
+    продукт: VirtualBox
+    производитель: innotek GmbH
+    версия: 1.2
+    серийный №: 0
+    разрядность: 64 bits
+    возможности: smbios-2.5 dmi-2.5 smp vsyscall32
+    конфигурация: family=Virtual Machine uuid=75238fdf-716d-4ba7-937d-7a5e2284fbb9
+  *-core
+       описание: Материнская плата
+       продукт: VirtualBox
+       производитель: Oracle Corporation
+       физический ID: 0
+       версия: 1.2
+       серийный №: 0
+     *-firmware
+          описание: BIOS
+          производитель: innotek GmbH
+          физический ID: 0
+          версия: VirtualBox
+          date: 12/01/2006
+          размер: 128KiB
+          capacity: 128KiB
+          возможности: isa pci cdboot bootselect int9keyboard int10video acpi
+     *-memory
+          описание: Системная память
+          физический ID: 1
+          размер: 5GiB
+     *-cpu
+          продукт: Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz
+          производитель: Intel Corp.
+          физический ID: 2
+          сведения о шине: cpu@0
+          версия: 6.165.2
+          разрядность: 64 bits
+
+#lscpu
+veggie@SECOND:~/Desktop/oc$ lscpu
+Архитектура:              x86_64
+  CPU op-mode(s):         32-bit, 64-bit
+  Address sizes:          39 bits physical, 48 bits virtual
+  Порядок байт:           Little Endian
+CPU(s):                   4
+  On-line CPU(s) list:    0-3
+ID прроизводителя:        GenuineIntel
+  Имя модели:             Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz
+    Семейство ЦПУ:        6
+    Модель:               165
+    Потоков на ядро:      1
+    Ядер на сокет:        4
+    Сокетов:              1
+    Степпинг:             2
+    BogoMIPS:             4992.06
+    Флаги:                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge m
+                          ca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall
+                           nx rdtscp lm constant_tsc rep_good nopl xtopology non
+                          stop_tsc cpuid pni pclmulqdq ssse3 cx16 pcid sse4_1 ss
+                          e4_2 x2apic movbe popcnt aes xsave avx rdrand hypervis
+                          or lahf_lm abm 3dnowprefetch fsgsbase bmi1 avx2 bmi2 i
+                          nvpcid rdseed clflushopt arat md_clear flush_l1d arch_
+                          capabilities
+Caches (sum of all):      
+  L1d:                    128 KiB (4 instances)
+  L1i:                    128 KiB (4 instances)
+  L2:                     1 MiB (4 instances)
+  L3:                     32 MiB (4 instances)
+NUMA:                     
+  NUMA node(s):           1
+  NUMA node0 CPU(s):      0-3
+Vulnerabilities:          
+  Gather data sampling:   Unknown: Dependent on hypervisor status
+  Itlb multihit:          KVM: Mitigation: VMX unsupported
+  L1tf:                   Not affected
+  Mds:                    Not affected
+  Meltdown:               Not affected
+  Mmio stale data:        Vulnerable: Clear CPU buffers attempted, no microcode;
+                           SMT Host state unknown
+  Reg file data sampling: Not affected
+  Retbleed:               Vulnerable
+  Spec rstack overflow:   Not affected
+  Spec store bypass:      Vulnerable
+  Spectre v1:             Mitigation; usercopy/swapgs barriers and __user pointe
+                          r sanitization
+  Spectre v2:             Mitigation; Retpolines; STIBP disabled; RSB filling; P
+                          BRSB-eIBRS Not affected; BHI Retpoline
+  Srbds:                  Unknown: Dependent on hypervisor status
+  Tsx async abort:        Not affected
+  
+#1 //Возникли проблемы с notify, так что использовались похожие по смыслу команды
+
+#1.1
+veggie@SECOND:~/Desktop/oc$ sleep 10 & sleep 160 & sleep 120 & sleep 20 &
+[1] 26658
+[2] 26659
+[3] 26660
+[4] 26661
+
+veggie@SECOND:~/Desktop/oc$ wait %1 && echo "1 done"
+[1]   Завершён        sleep 10
+1 done
+
+veggie@SECOND:~/Desktop/oc$ fg %3
+sleep 120
+^C          
+[4]   Завершён        sleep 20
+
+veggie@SECOND:~/Desktop/oc$ kill %2 
+veggie@SECOND:~/Desktop/oc$ jobs
+[2]+  Завершено      sleep 160
+
+#1.2
+veggie@SECOND:~/Desktop/oc$ nohup sleep 10000 &
+[1] 26706
+veggie@SECOND:~/Desktop/oc$ nohup: ввод игнорируется, вывод добавляется в 'nohup.out'
+
+\\Закроем терминал и откроем заново
+veggie@SECOND:~/Desktop/oc$ ps aux | grep sleep
+veggie     26706  0.0  0.0   8700  1920 ?        S    07:48   0:00 sleep 10000
+
+\\Процесс, запущенный с nohup, продолжает выполняться, так как он игнорирует сигнал SIGHUP
+
+#1.3
+veggie@SECOND:~/Desktop/oc$ ps -eo pid,uid,comm,user | head -2
+    PID   UID COMMAND         USER
+      1     0 systemd         root
+
+\\Максимально возможный
+veggie@SECOND:~/Desktop/oc$ cat /proc/sys/kernel/pid_max
+4194304
+
+\\Максимальный активный
+veggie@SECOND:~/Desktop/oc$ ps -eo pid,uid,comm,user | tail -n 3
+   4904     0 kworker/u11:0-f root
+   4960  1000 ps              veggie
+   4961  1000 tail            veggie
+
+#1.4
+\\Системные процессы имеют отдельный uid, гораздо меньший по номеру
+veggie@SECOND:~/Desktop/oc$ ps -eo user,pid,uid,comm | awk '!seen[$1]++'
+USER         PID   UID COMMAND
+root           1     0 systemd
+systemd+     488   108 systemd-oomd
+avahi        707   114 avahi-daemon
+message+     710   102 dbus-daemon
+syslog       724   104 rsyslogd
+lp           829     7 dbus
+kernoops     867   113 kerneloops
+veggie      2451  1000 systemd
+rtkit       2479   116 rtkit-daemon
+colord      3137   123 colord
+
+\\Самые важные (первые) процессы запускаются от root
+veggie@SECOND:~/Desktop/oc$ ps -eo user,pid,uid,comm | head -6
+USER         PID   UID COMMAND
+root           1     0 systemd
+root           2     0 kthreadd
+root           3     0 pool_workqueue_release
+root           4     0 kworker/R-rcu_g
+root           5     0 kworker/R-rcu_p
+
+#1.5
+veggie@SECOND:/proc/2451$ sudo cat /proc/2451/status
+Name:	systemd
+Umask:	0002
+State:	S (sleeping)
+Tgid:	2451
+Ngid:	0
+Pid:	2451
+PPid:	1
+TracerPid:	0
+Uid:	1000	1000	1000	1000
+Gid:	1000	1000	1000	1000
+FDSize:	128
+Groups:	999 1000 
+NStgid:	2451
+NSpid:	2451
+NSpgid:	2451
+NSsid:	2451
+Kthread:	0
+VmPeak:	   18236 kB
+VmSize:	   17988 kB
+VmLck:	       0 kB
+VmPin:	       0 kB
+VmHWM:	   10624 kB
+VmRSS:	   10624 kB
+RssAnon:	    2560 kB
+RssFile:	    8064 kB
+RssShmem:	       0 kB
+VmData:	    1924 kB
+VmStk:	     132 kB
+VmExe:	     896 kB
+VmLib:	    9056 kB
+VmPTE:	      76 kB
+VmSwap:	       0 kB
+HugetlbPages:	       0 kB
+CoreDumping:	0
+THP_enabled:	1
+untag_mask:	0xffffffffffffffff
+Threads:	1
+SigQ:	0/19257
+SigPnd:	0000000000000000
+ShdPnd:	0000000000000000
+SigBlk:	7be3c0fe28014a03
+SigIgn:	0000000000001000
+SigCgt:	0000000000000000
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	000001ffffffffff
+CapAmb:	0000000000000000
+NoNewPrivs:	0
+Seccomp:	0
+Seccomp_filters:	0
+Speculation_Store_Bypass:	vulnerable
+SpeculationIndirectBranch:	always enabled
+Cpus_allowed:	f
+Cpus_allowed_list:	0-3
+Mems_allowed:	00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000000,00000001
+Mems_allowed_list:	0
+voluntary_ctxt_switches:	508
+nonvoluntary_ctxt_switches:	369
+x86_Thread_features:	
+x86_Thread_features_locked:	
+
+veggie@SECOND:/proc/2451$ sudo cat /proc/2451/cmdline 
+/lib/systemd/systemd--user
+
+veggie@SECOND:/proc/2451$ sudo cat /proc/2451/environ
+LANG=en_USLANGUAGE=en_US:LC_ADDRESS=ru_RU.UTF-8LC_IDENTIFICATION=ru_RU.UTF-8LC_MEASUREMENT=ru_RU.UTF-8LC_MONETARY=ru_RU.UTF-8LC_NAME=ru_RU.UTF-8LC_NUMERIC=ru_RU.UTF-8LC_PAPER=ru_RU.UTF-8LC_TELEPHONE=ru_RU.UTF-8LC_TIME=ru_RU.UTF-8PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/binNOTIFY_SOCKET=/run/systemd/notifyHOME=/home/veggieLOGNAME=veggieUSER=veggieSHELL=/bin/bashINVOCATION_ID=b1d49ec72938407aa94002802e6df7c7JOURNAL_STREAM=8:10128SYSTEMD_EXEC_PID=2451XDG_RUNTIME_DIR=/run/user/1000
+
+#2
+
+#2.1 
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./a.out 
+Parent: PID = 5052, Child PID = 5053, PPID = 3737
+Parent: Sum = -8128, check = 1
+Process 5052: Finished
+Child: PID = 5053, PPID = 5052
+Child: Sum = 8128, check = 3
+Process 5053: Finished
+
+Сначала выполняется родительский процесс, затем потомок.
+Адресные пространства разные и изменение переменной в одном из процессов не вызывает изменение в другом.
+
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./a.out 
+Parent: PID = 5761, Child PID = 5762, PPID = 3737
+Child: PID = 5762, PPID = 5761
+Child: Iteration 0, Result = 49999995000000, check = 3
+Parent: Iteration 0, Result = 49999995000000, check = 1
+Parent: Iteration 1, Result = 49999995000000, check = 2
+Child: Iteration 1, Result = 49999995000000, check = 6
+Child: Iteration 2, Result = 49999995000000, check = 9
+Parent: Iteration 2, Result = 49999995000000, check = 3
+Child: Iteration 3, Result = 49999995000000, check = 12
+Parent: Iteration 3, Result = 49999995000000, check = 4
+Child: Iteration 4, Result = 49999995000000, check = 15
+Process 5762: Finished
+Parent: Iteration 4, Result = 49999995000000, check = 5
+Process 5761: Finished
+
+Процессы конкурируют и сменяются, родительский выполняется раньше.
+Адресные пространства всё ещё различны.
+
+#2.2
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./father 
+Father: PID = 5796, PPID = 3737
+Son: PID = 5797, PPID = 5796
+Son: Step 0
+Father: Program finished
+veggie@SECOND:~/Desktop/oc/2ndLB$ Son: Step 1
+Son: Step 2
+Son: Finished
+
+father_processes.txt:
+F S   UID     PID    PPID  C PRI  NI ADDR SZ WCHAN  TTY          TIME CMD
+0 S  1000    3737    3711  0  80   0 -  2929 do_wai pts/0    00:00:00 bash
+0 S  1000    5796    3737  0  80   0 -   694 do_wai pts/0    00:00:00 father
+0 S  1000    5797    5796  0  80   0 -   694 hrtime pts/0    00:00:00 son
+0 S  1000    5798    5796  0  80   0 -   723 do_wai pts/0    00:00:00 sh
+0 R  1000    5799    5798  0  80   0 -  3258 -      pts/0    00:00:00 ps
+
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./father &
+[1] 5895
+veggie@SECOND:~/Desktop/oc/2ndLB$ Father: PID = 5895, PPID = 3737
+Son: PID = 5896, PPID = 5895
+Son: Step 0
+Father: Program finished
+Son: Step 1
+Son: Step 2
+Son: Finished
+
+father_processes.txt:
+F S   UID     PID    PPID  C PRI  NI ADDR SZ WCHAN  TTY          TIME CMD
+0 S  1000    3737    3711  0  80   0 -  2929 do_sel pts/0    00:00:00 bash
+0 S  1000    5895    3737  0  80   0 -   694 do_wai pts/0    00:00:00 father
+0 S  1000    5896    5895  0  80   0 -   694 hrtime pts/0    00:00:00 son
+0 S  1000    5897    5895  0  80   0 -   723 do_wai pts/0    00:00:00 sh
+0 R  1000    5898    5897  0  80   0 -  3258 -      pts/0    00:00:00 ps
+
+#2.3
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./a.out 
+Parent: All child processes started
+Using execv():
+Echo successfully used
+Using execvp():
+итого 52
+-rw-rw-r-- 1 veggie veggie   801 мар 23 03:23 2.1.1.c
+-rw-rw-r-- 1 veggie veggie  1036 мар 23 03:31 2.1.2.c
+-rw-rw-r-- 1 veggie veggie  1221 мар 23 19:52 2.3.c
+-rwxrwxr-x 1 veggie veggie 16304 мар 23 19:52 a.out
+-rw-rw-r-- 1 veggie veggie   390 мар 23 03:06 father.c
+-rw-rw-r-- 1 veggie veggie   446 мар 23 03:49 father_processes.txt
+-rw-rw-r-- 1 veggie veggie 12120 мар 23 19:09 log.txt
+-rw-rw-r-- 1 veggie veggie   260 мар 23 03:06 son.c
+Using execve():
+CUSTOM_ENV=111
+
+Разница:
+execv(): используется с явным указанием пути (/bin/echo), не использует PATH и не позволяет передать переменные окружения явно.
+execvp(): использует переменную PATH для поиска ls (наследуется от родительского процесса - shell).
+execve(): используется с явным указанием пути (/bin/env), передаётся переменная окружения. Если переменные окружения не переданы, используется унаследованное от родительского процесса
+
+#2.4
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./father 
+Situation A: Father 9633
+A: Child 9634
+Situation B: Father 9633
+B: Child 9637 PPID: 2378
+
+//PPID сменился на 2378
+//veggie@SECOND:~/Desktop/oc/2ndLB$ ps -p 2378 -o pid,ppid,user,cmd
+    PID    PPID USER     CMD
+   2378       1 veggie   /lib/systemd/systemd --user
+//т.е. это пользовательский systemd (cистема инициализации и менеджер служб)
+
+Situation C: Father 9638
+C: Child 9642
+    PID    PPID S COMMAND
+   9642    9638 Z son <defunct>
+//превратился в Zombie
+
+output.txt:
+Situation C table:
+    PID    PPID S COMMAND
+   9737    9734 Z son <defunct>
+
+#3.1
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./3.1_father 
+Son1 (PID: 11414) started, default reaction to SIGUSR1
+Son2 (PID: 11415) started, ignoring SIGUSR1
+Son3 (PID: 11416) started, will handle SIGUSR1
+Father sending SIGUSR1 to son1 (11414)
+Father sending SIGUSR1 to son2 (11415)
+Father sending SIGUSR1 to son3 (11416)
+Son3 (PID: 11416) received SIGUSR1, handling it
+Son2 (PID: 11415) exiting
+All done
+
+before.txt: 
+  UID     PID          PENDING          BLOCKED          IGNORED           CAUGHT STAT TTY        TIME COMMAND
+ 1000    2412 0000000000000000 0000000000000000 0000000000001000 0000000100014000 Ssl+ tty2       0:00 /usr/libexec/gdm-wayland-session env GNOME_SHELL_SESSION_MODE=ubuntu /usr/bin/gnome-session --session=ubuntu
+ 1000    2425 0000000000000000 0000000000000000 0000000000001000 0000000100004002 Sl+  tty2       0:00 /usr/libexec/gnome-session-binary --session=ubuntu
+ 1000    8391 0000000000000000 0000000000010000 0000000000384004 000000004b813efb Ss   pts/1      0:00 bash
+ 1000   11413 0000000000000000 0000000000010000 0000000000000006 0000000000000000 S+   pts/1      0:00 ./3.1_father
+ 1000   11414 0000000000000000 0000000000000000 0000000000000000 0000000000000000 S+   pts/1      0:00 3.1_son1
+ 1000   11415 0000000000000000 0000000000000000 0000000000000200 0000000000000000 S+   pts/1      0:00 3.1_son2
+ 1000   11416 0000000000000000 0000000000000000 0000000000000000 0000000000000200 S+   pts/1      0:00 3.1_son3
+ 1000   11417 0000000000000000 0000000000000000 0000000180000000 0000000000010002 S+   pts/1      0:00 sh -c ps -s > before.txt
+ 1000   11418 0000000000000000 0000000000000000 0000000180000000 0000000073d1fef9 R+   pts/1      0:00 ps -s
+  
+//Son1: 0000000000000000 — нет обработки сигналов, реакция по умолчанию  
+//Son2: IGNORED: 0000000000000200 — соответствует signal(SIGUSR1, SIG_IGN) — сигнал игнорируется
+//Son3: CAUGHT: 0000000000000200 — соответствует signal(SIGUSR1, handler) — сигнал перехватывается
+
+after.txt:
+  UID     PID          PENDING          BLOCKED          IGNORED           CAUGHT STAT TTY        TIME COMMAND
+ 1000    2412 0000000000000000 0000000000000000 0000000000001000 0000000100014000 Ssl+ tty2       0:00 /usr/libexec/gdm-wayland-session env GNOME_SHELL_SESSION_MODE=ubuntu /usr/bin/gnome-session --session=ubuntu
+ 1000    2425 0000000000000000 0000000000000000 0000000000001000 0000000100004002 Sl+  tty2       0:00 /usr/libexec/gnome-session-binary --session=ubuntu
+ 1000    8391 0000000000000000 0000000000010000 0000000000384004 000000004b813efb Ss   pts/1      0:00 bash
+ 1000   11413 0000000000000000 0000000000010000 0000000000000006 0000000000000000 S+   pts/1      0:00 ./3.1_father
+ 1000   11414 0000000000000200 0000000000000000 0000000000000000 0000000000000000 Z+   pts/1      0:00 [3.1_son1] <defunct>
+ 1000   11415 0000000000000000 0000000000000000 0000000000000200 0000000000000000 S+   pts/1      0:00 3.1_son2
+ 1000   11416 0000000000000000 0000000000000200 0000000000000000 0000000000000200 Z+   pts/1      0:00 [3.1_son3] <defunct>
+ 1000   11422 0000000000000000 0000000000000000 0000000180000000 0000000000010002 S+   pts/1      0:00 sh -c ps -s > after.txt
+ 1000   11423 0000000000000000 0000000000000000 0000000180000000 0000000073d1fef9 R+   pts/1      0:00 ps -s
+  
+//Son1: PENDING: 0000000000000200, Z+ — стал зомби, так как SIGUSR1 вызывает завершение
+//Son2: PENDING: 0000000000000000 — сигнал пришел, но был проигнорирован. S+ — процесс продолжается
+//Son3: BLOCKED: 0000000000000200 — SIGUSR1 теперь в списке заблокированных и не будет обрабатываться, PENDING: 0000000000000000 — сигнал обработан. Z+ — процесс стал зомби.
+
+#3.2
+Возвращает PID завершившегося дочернего процесса.
+Если дочерних процессов нет, возвращает -1 с установкой errno в ECHILD.
+
+Сигнал SIGCHLD отправляется родительскому процессу, когда один из его дочерних процессов завершается, останавливается или продолжает выполнение.
+Если родительский процесс не вызывает wait() или waitpid(), дочерний процесс становится zombie до тех пор, пока родительский процесс не обработает его завершение.
+
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./a.out 
+Child process 1 (PID: 11921) started.
+Child process 3 (PID: 11923) started.
+Child process 2 (PID: 11922) started.
+Child process 1 (PID: 11921) finished.
+Child process 2 (PID: 11922) finished.
+Child process 11922 exited with status: 0
+Child process 3 (PID: 11923) finished.
+All child processes have finished.
+
+#4.2
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./4.1
+Main thread (TID: 8424, PID: 8424) started
+Clone 3 (TID: 8427, PID: 8424) started
+Thread 1 (TID: 8425, PID: 8424) started
+Thread 2 (TID: 8426, PID: 8424) started
+Clone 3 (TID: 8427, PID: 8424) exiting
+Thread 1 (TID: 8425, PID: 8424) exiting
+Thread 2 (TID: 8426, PID: 8424) exiting
+Main thread (TID: 8424, PID: 8424) exiting
+
+//В другом терминале во время выполнения
+veggie@SECOND:~/Desktop/oc/2ndLB$ top -H -p 8424
+
+top - 02:14:35 up  4:40,  1 user,  load average: 1,25, 0,52, 0,33
+Threads:   4 total,   3 running,   1 sleeping,   0 stopped,   0 zombie
+%Cpu(s): 99,7 us,  0,3 sy,  0,0 ni,  0,0 id,  0,0 wa,  0,0 hi,  0,0 si,  0,0 st
+МиБ Mem :   4892,8 total,   1775,8 free,   1005,4 used,   2111,7 buff/cache
+МиБ Swap:   6044,0 total,   6044,0 free,      0,0 used.   3588,9 avail Mem 
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND  
+   8426 veggie    20   0   20196   1408   1408 R  33,3   0,0   0:10.23 4.1      
+   8427 veggie    20   0   20196   1408   1408 R  33,3   0,0   0:10.23 4.1      
+   8425 veggie    20   0   20196   1408   1408 R  33,0   0,0   0:10.22 4.1      
+   8424 veggie    20   0   20196   1408   1408 S   0,0   0,0   0:00.00 4.1  
+
+//Нагрузка и время выполнения распределяются равномерно.
+//PR 20, NI, VIRT (виртуальная память) - наследуется от процесса.
+//SHR (разделяемая память) почти равна RES - память общая между потоками (наследуется через CLONE_VM).
+
+#4.3
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./4.3
+Main thread (TID: 8307, PID: 8307) started
+Thread 1 (TID: 8308, PID: 8307) started
+Thread 1: shared_counter = 2000
+Thread 1 exiting
+Thread 2 (TID: 8309, PID: 8307) started
+Thread 2: shared_counter = 3000
+Thread 2 exiting
+Clone 3 (TID: 8310, PID: 8307) started
+Clone 3: shared_counter = 4000
+Clone 3 exiting
+Main thread: final shared_counter = 4000
+Main thread (TID: 8307) exiting
+
+//Вывод: нити делят одно и то же адресное пространство, поскольку переменная продолжает изменяться
+
+#4.4
+
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./4.1
+Main thread (TID: 8548, PID: 8548) started
+Thread 1 (TID: 8549, PID: 8548) started
+Thread 2 (TID: 8550, PID: 8548) started
+Clone 3 (TID: 8551, PID: 8548) started
+Завершено
+
+//в другом терминале во время выполнения
+veggie@SECOND:~/Desktop/oc/2ndLB$ kill -15 8550
+
+//Вывод: у процессов один pid - даже закрытие (kill -15) по tid завершает их все
+
+#5.1
+veggie@SECOND:~/Desktop/oc/2ndLB$ ps -eo pid,policy,pri,ni,cmd | tail -n 5
+    PID POL PRI  NI CMD
+   8700 TS   19   0 [kworker/0:0-events]
+   8704 TS   19   0 ./4.1
+   8708 TS   19   0 bash
+   8719 TS   19   0 ps -eo pid,policy,pri,ni,cmd
+   8720 TS   19   0 tail -n 5
+
+//По умолчанию TS = SCHED_OTHER
+
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./5.0 
+Policy: SCHED_OTHER
+Priority: 0
+
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./4.1_5.1 sudo chrt -f 1
+111MMMM22211222MMM11122MMM11122222MMMM1111111MMMM2222111MMMMM1111122222MMMMMM2222222222111111MMMMMM
+11111MMMMMMM222222221111111111MMMMMMMM11111112222222MMMMMMMM111111111222222222MMMMMMMMM1111111122222
+2222MMMMMMMMM111111111112222222222MMMMMMMMMM111122222222222222221111111111MMMMMMMMMMMMMMMMMMMMMM11111
+111111122222222222MMMMMMMMMMMM11111111111222222222222222MMMMMMMMMMMMMMMMMMMMMM2222222222221111111111111
+2222222222222MMMMMMMMMMMM1111111111112222MMMMMMMMMMMMMMMMMMMMM222222222222111111111111122222222222221111
+11111111MMMMMMMMMMMM111111111111122222222222222222222MMMMMMMMMMMMM111111111111222222222111111
+
+//Работа программы показывает, что по умолчанию время распределяется равномерно и поочерёдно
+
+#5.2
+//Смена nice на значение <0 требует sudo
+veggie@SECOND:~/Desktop/oc/2ndLB$ sudo nice -n -10 ./4.1 & nice -n 10 ./4.1 &
+[1] 9295
+[2] 9296
+veggie@SECOND:~/Desktop/oc/2ndLB$ sudo nice -n -5 ./4.1 & nice -n 5 ./4.1 &
+[3] 9305
+[4] 9306
+
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND  
+   9301 root      10 -10   20196   1536   1408 S  32,0   0,0   0:15.51 4.1      
+   9311 root      15  -5   20196   1408   1408 S  32,0   0,0   0:05.71 4.1      
+   9306 veggie    25   5   20196   1536   1408 S  24,3   0,0   0:04.30 4.1      
+   9296 veggie    30  10   85732   1536   1408 S   7,8   0,0   0:11.19 4.1  
+//Процессы с большим приоритетом имеют большее место на CPU
+
+//Работа скрипта с setpriority
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./5.2
+Current nice: 0
+New nice: 10
+
+//Проверка приоритетов первых системных процессов
+veggie@SECOND:~/Desktop/oc/2ndLB$ ps -eo pid,ni,comm,pri | head -n 10
+    PID  NI COMMAND         PRI
+      1   0 systemd          19
+      2   0 kthreadd         19
+      3   0 pool_workqueue_  19
+      4 -20 kworker/R-rcu_g  39
+      5 -20 kworker/R-rcu_p  39
+      6 -20 kworker/R-slub_  39
+      7 -20 kworker/R-netns  39
+     12 -20 kworker/R-mm_pe  39
+     13   0 rcu_tasks_kthre  19
+
+//Многие имеют наивысший приоритет
+
+#5.3.1
+veggie@SECOND:~/Desktop/oc/2ndLB$ sudo chrt -f 99 ./5.3.1
+Priorities: Main=50, Thread1=50, Thread2=50
+1111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111
+111111112222222222222222222222222222222222222222222222222222
+222222222222222222222222222222222222222222222222222222222222
+2222222222222MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+
+//Выставлен приоритет 50/50/50
+//Вывод происходит последовательно в порядке создания процесса по правилу FIFO, пока не отработает
+
+#5.3.2
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./5.3.2 
+Priority ranges for scheduling policies:
+SCHED_OTHER (default): 0 - 0
+SCHED_FIFO (real-time): 1 - 99
+SCHED_RR (round-robin): 1 - 99
+
+#5.3.3
+veggie@SECOND:~/Desktop/oc/2ndLB$ sudo chrt -f 1 ./5.3.3
+Priorities: Main=0, Thread1=90, Thread2=30
+11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+11111111111111111111122222222222222222222222222222222222222222222222222222222222222222222222222222222222
+222222222222222222222222222222222222222222MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+
+//Процессы работают до конца своей отработки, а приоритет определяет порядок выполнения
+
+#5.4
+veggie@SECOND:~/Desktop/oc/2ndLB$ sudo chrt -f 1 ./5.4
+Priorities: Main=50, Thread1=50, Thread2=50
+M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M
+12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12
+M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12
+M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12M12
+//Процессы быстро и равномерно меняются - yield влияет на потоки с одинаковым приоритетом
+
+Priorities: Main=0, Thread1=90, Thread2=30
+1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+1111111111111111MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMM2222222222222222222222222222222222222222222222222222222222222222222222222222222222
+2222222222222222222222222222222222222222222
+//Процессы не меняются, выполняются по приоритету, yield не влияет
+
+
+Quantum: ~11 microseconds
+
+//Прямая проверка:
+veggie@SECOND:~/Desktop$ cat /proc/sys/kernel/sched_rr_timeslice_ms
+100
+
+#5.5
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./5.5
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+FFFRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR
+RRRRROOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO
+//Для равных приоритетов (50) без конкуренция выглядит как SCHED_FIFO > SCHED_RR > SCHED_OTHER
+
+#5.6.1
+veggie@SECOND:~/Desktop/oc/2ndLB$ sudo chrt -f 1 ./5.6.1 
+All SCHED_OTHER
+MMMMMMMMMM111111111122222222223333333333
+
+One SCHED_RR, others SCHED_OTHER
+1111111111MMMMMMMMMM22222222223333333333
+
+Two SCHED_RR, one SCHED_OTHER
+11111111112222222222MMMMMMMMMM3333333333
+
+One SCHED_FIFO, one SCHED_RR, one SCHED_OTHER
+11111111112222222222MMMMMMMMMM3333333333
+
+//Совпадает. По умолчанию потоки SCHED_OTHER, приоритет SCHED_FIFO > SCHED_RR > SCHED_OTHER
+
+#5.6.2
+veggie@SECOND:~/Desktop/oc/2ndLB$ sudo chrt -f 1 ./5.6.2
+SCHED_FIFO: 1111111111MMMMMMMMMM2222222222
+SCHED_RR: 1111111111MMMMMMMMMM2222222222
+SCHED_OTHER: MMMMMMMMMM11111111112222222222
+
+//SCHED_FIFO и SCHED_RR соблюдают приоритеты, SCHED_OTHER нет
+
+#6.1
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./6.1
+child after exec
+File:
+parent
+child before exec
+
+//fork() получает копии всех открытых дескрипторов, exec() - если не установлен O_CLOEXEC (но может обнулить буфер fprintf).
+
+#6.2
+veggie@SECOND:~/Desktop/oc/2ndLB$ sudo ./6.2
+Parent before fork: PID=15684, nice=5, policy=2 (SCHED_RR)
+Child before exec: PID=15685, nice=5, policy=2 (SCHED_RR)
+Child after nice change: PID=15685, nice=8, policy=2 (SCHED_RR)
+Parent after child exit: PID=15684, nice=5, policy=2 (SCHED_RR)
+
+//fork() и exec() изначально сохраняют nice и планирование
+
+#6.3
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./6.3
+Parent PID=15913
+Clild PID=15914 before exec()
+PID 15914: Catch 10
+Child PID=15914 after exec()
+
+//fork() наследует все текущие обработчики сигналов, exec() сохраняет только игнорируемые сигналы (SIG_IGN)
+
+#6.4
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./6.4
+Child PID=16124, nice=5, policy=0
+PID 16124 caught SIGUSR1
+Parent read: Child wrote via shared fd
+
+//clone() с флагами CLONE_FILES|CLONE_SIGHAND|CLONE_VM обеспечивает полное наследование дескрипторов, обработчиков сигналов и планирования
+
+
+//Доп.пункты
+#5.6* (большее количество разных политик)
+veggie@SECOND:~/Desktop/oc/2ndLB$ ./5.6 
+All RR
+111111111111MMMMMMMMM2222222222222333333333333331111111111111
+MMMMMMMMMMMMMM33333333333333333333333331111111111111111111MMM
+MMMMMMMMMMMMMMMMMMM22222222222222222222222222111111MMMMMMMMMMMM
+MM11111111111111333333333333333333332222222222222MMMMMMMMMMMMM111
+111111111133333333333333222222222222222MMMMMMMMMMMMM11111111111111
+33333333333333333333332222222222222MMMMMMMMMMMMM11111111122222222222222222MM22233333
+
+All SCHED_OTHER
+MMMMMMMMMMMMMMMM1111111111111112222222222222222222222233333333333
+3333333333333MMMMMMMMMMMMMMMMMMMMMMMMMM1111111111111111111111133
+33333333333333333333333333333311111111111111111111111111111112222
+222222222222222222222222MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM222222222
+22222222222222222222222222222333333333333333333333333333333333333311
+11111111111111111111111111111MMMMMMMMMMMMMMMMMMMMMMMM333333322222222222
+
+All SCHED_FIFO
+MMMMMMMMMMMMMMMMMMMMMMM111111111111111111111111111111111111111111111122
+22222222222222222222222222222222222222222222222MMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMM333333333333333333333333333333333333333333333
+3333333333333111111111111111111111111111111111111111111111111111111333333
+33333333333333333333333333333333333322222222222222222222222222222222222222
+2222222222222MMMMMMMMMMMMMMMMMMMMMMMMMM
+
+One SCHED_RR, others SCHED_OTHER
+1111111111111111111111111111111111111111111111MMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMM222222222222222222222222222222222222222222222
+222222222222222222221111111111111111111111111111111111111111111111111111113
+3333333333333333333333333333333333333333333333333333333333333333333333333MM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM222222222222222222222222222222222223
+3333333333333333333333333
+
+Two SCHED_RR, one SCHED_OTHER
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM1111111111111111111111111
+111111111111111111111111111111111111222222222222222222222222222222222222222
+222222222222222233333333333333333333333333333333333333333333333333333333333
+333MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM22222222222222222222222
+222222222222222222222233333333331111111111111111111111111111111111111113333333
+333333333333333333333
+
+One SCHED_FIFO, one SCHED_RR, one SCHED_OTHER
+MMMMMMMMMMMMMMMMMMMMMMMMMMM1111111111111111111111111111111111111111111111111
+111111111111222222222222222222222222222222222222222222222222222MMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM3333333333333333333333333333
+33333333322222222222222222222222222222222222222222222222223333333333333333333
+3333333333333333333333333333333333111111111111111111111111111111111111111MMMMM
+MMMMMM3333333333
+
+
+#5.3.1* (после добавления задержки для определения приоритетов)
+veggie@SECOND:~/Desktop/oc/2ndLB$ gcc -o 5.3.1 5.3.1.c
+veggie@SECOND:~/Desktop/oc/2ndLB$ sudo chrt -f 1 ./5.3.1
+Priorities: Main=5, Thread1=10, Thread2=99
+222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222
+22222222222222222222222222222222222111111111111111111111111111111111111111111111111111111111
+11111111111111111111111111111111111111111111111111111111111111111111MMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+
+veggie@SECOND:~/Desktop/oc/2ndLB$ sudo chrt -f 1 ./5.3.1
+Priorities: Main=50, Thread1=5, Thread2=99
+222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222222
+22222222222222222222222222222222MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM1111111111111111111111111111111
+1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111
+
+//Работают корректно по приоритету до конца выполнения
+

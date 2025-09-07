@@ -1,0 +1,353 @@
+Скрябина София, группа 3385
+
+#who
+veggie@SECOND:~/Desktop$ who
+veggie   tty2         2025-03-26 09:14 (tty2)
+
+#lshw
+veggie@SECOND:~/Desktop$ sudo lshw                    
+    описание: Project-Id-Version: lshwReport-Msgid-Bugs-To: FULL NAME <EMAIL@ADDRESS>PO-Revision-Date: 2015-01-21 09:55+0000Last-Translator: Aleksey Kabanov <Unknown>Language-Team: Russian <ru@li.org>MIME-Version: 1.0Content-Type: text/plain; charset=UTF-8Content-Transfer-Encoding: 8bitX-Launchpad-Export-Date: 2024-02-12 11:07+0000X-Generator: Launchpad (build 9643586c585856148a18782148972ae9c1179d06)Language: ru_RU
+    продукт: VirtualBox
+    производитель: innotek GmbH
+    версия: 1.2
+    серийный №: 0
+    разрядность: 64 bits
+    возможности: smbios-2.5 dmi-2.5 vsyscall32
+    конфигурация: family=Virtual Machine uuid=75238fdf-716d-4ba7-937d-7a5e2284fbb9
+  *-core
+       описание: Материнская плата
+       продукт: VirtualBox
+       производитель: Oracle Corporation
+       физический ID: 0
+       версия: 1.2
+       серийный №: 0
+     *-firmware
+          описание: BIOS
+          производитель: innotek GmbH
+          физический ID: 0
+          версия: VirtualBox
+          date: 12/01/2006
+          размер: 128KiB
+          capacity: 128KiB
+          возможности: isa pci cdboot bootselect int9keyboard int10video acpi
+     *-memory
+          описание: Системная память
+          физический ID: 1
+          размер: 5GiB
+     *-cpu
+          продукт: Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz
+          производитель: Intel Corp.
+          физический ID: 2
+          сведения о шине: cpu@0
+          версия: 6.165.2
+          разрядность: 64 bits
+          возможности: fpu fpu_exception wp vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ht syscall nx rdtscp x86-64 constant_tsc rep_good nopl xtopology nonstop_tsc cpuid pni pclmulqdq monitor ssse3 cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx rdrand hypervisor lahf_lm abm 3dnowprefetch fsgsbase bmi1 avx2 bmi2 invpcid rdseed clflushopt arat md_clear flush_l1d arch_capabilities
+     *-pci
+          описание: Host bridge
+          продукт: 440FX - 82441FX PMC [Natoma]
+          производитель: Intel Corporation
+          физический ID: 100
+          сведения о шине: pci@0000:00:00.0
+          версия: 02
+          разрядность: 32 bits
+          частота: 33MHz
+        *-isa
+             описание: ISA bridge
+             продукт: 82371SB PIIX3 ISA [Natoma/Triton II]
+             производитель: Intel Corporation
+             физический ID: 1
+             сведения о шине: pci@0000:00:01.0
+             версия: 00
+             разрядность: 32 bits
+             частота: 33MHz
+             возможности: isa bus_master
+             конфигурация: latency=0
+           *-pnp00:00
+                продукт: PnP device PNP0303
+                физический ID: 0
+                возможности: pnp
+                конфигурация: driver=i8042 kbd
+           *-pnp00:01
+                продукт: PnP device PNP0f03
+                физический ID: 1
+                возможности: pnp
+                конфигурация: driver=i8042 aux
+        *-ide
+             описание: IDE interface
+             продукт: 82371AB/EB/MB PIIX4 IDE
+             производитель: Intel Corporation
+             физический ID: 1.1
+             сведения о шине: pci@0000:00:01.1
+             логическое имя: scsi1
+             версия: 01
+             разрядность: 32 bits
+             частота: 33MHz
+             возможности: ide isa_compat_mode pci_native_mode bus_master emulated
+             конфигурация: driver=ata_piix latency=64
+             ресурсы: IRQ:0 ioport:1f0(размер=8) ioport:3f6 ioport:170(размер=8) ioport:376 ioport:d000(размер=16)
+           *-cdrom
+                описание: DVD reader
+                продукт: CD-ROM
+                производитель: VBOX
+                физический ID: 0.0.0
+                сведения о шине: scsi@1:0.0.0
+                логическое имя: /dev/cdrom
+                логическое имя: /dev/sr0
+                версия: 1.0
+                возможности: removable audio dvd
+                конфигурация: ansiversion=5 status=nodisc
+        *-display
+             описание: VGA compatible controller
+             продукт: SVGA II Adapter
+             производитель: VMware
+             физический ID: 2
+             сведения о шине: pci@0000:00:02.0
+             логическое имя: /dev/fb0
+             версия: 00
+             разрядность: 32 bits
+             частота: 33MHz
+             возможности: vga_controller bus_master rom fb
+             конфигурация: depth=32 driver=vmwgfx latency=64 resolution=1280,800
+             ресурсы: IRQ:18 ioport:d010(размер=16) память:e0000000-e7ffffff память:f0000000-f01fffff память:c0000-dffff
+        *-network
+             описание: Ethernet interface
+             продукт: 82540EM Gigabit Ethernet Controller
+             производитель: Intel Corporation
+             физический ID: 3
+             сведения о шине: pci@0000:00:03.0
+             логическое имя: enp0s3
+             версия: 02
+             серийный №: 08:00:27:08:97:6d
+             размер: 1Gbit/s
+             capacity: 1Gbit/s
+             разрядность: 32 bits
+             частота: 66MHz
+             возможности: pm pcix bus_master cap_list ethernet physical tp 10bt 10bt-fd 100bt 100bt-fd 1000bt-fd autonegotiation
+             конфигурация: autonegotiation=on broadcast=yes driver=e1000 driverversion=6.8.0-52-generic duplex=full ip=10.0.2.15 latency=64 link=yes mingnt=255 multicast=yes port=twisted pair speed=1Gbit/s
+             ресурсы: IRQ:19 память:f0200000-f021ffff ioport:d020(размер=8)
+        *-generic
+             описание: System peripheral
+             продукт: VirtualBox mouse integration
+             производитель: InnoTek Systemberatung GmbH
+             физический ID: 4
+             сведения о шине: pci@0000:00:04.0
+             логическое имя: input7
+             логическое имя: /dev/input/event5
+             логическое имя: /dev/input/js0
+             логическое имя: /dev/input/mouse1
+             версия: 00
+             разрядность: 32 bits
+             частота: 33MHz
+             возможности: pci
+             конфигурация: driver=vboxguest latency=0
+             ресурсы: IRQ:20 ioport:d040(размер=32) память:f0400000-f07fffff память:f0800000-f0803fff
+        *-multimedia
+             описание: Multimedia audio controller
+             продукт: 82801AA AC'97 Audio Controller
+             производитель: Intel Corporation
+             физический ID: 5
+             сведения о шине: pci@0000:00:05.0
+             логическое имя: card0
+             логическое имя: /dev/snd/controlC0
+             логическое имя: /dev/snd/pcmC0D0c
+             логическое имя: /dev/snd/pcmC0D0p
+             логическое имя: /dev/snd/pcmC0D1c
+             версия: 01
+             разрядность: 32 bits
+             частота: 33MHz
+             возможности: bus_master
+             конфигурация: driver=snd_intel8x0 latency=64
+             ресурсы: IRQ:21 ioport:d100(размер=256) ioport:d200(размер=64)
+        *-bridge
+             описание: Bridge
+             продукт: 82371AB/EB/MB PIIX4 ACPI
+             производитель: Intel Corporation
+             физический ID: 7
+             сведения о шине: pci@0000:00:07.0
+             версия: 08
+             разрядность: 32 bits
+             частота: 33MHz
+             возможности: bridge
+             конфигурация: driver=piix4_smbus latency=0
+             ресурсы: IRQ:9
+        *-usb
+             описание: USB controller
+             продукт: 7 Series/C210 Series Chipset Family USB xHCI Host Controller
+             производитель: Intel Corporation
+             физический ID: c
+             сведения о шине: pci@0000:00:0c.0
+             версия: 00
+             разрядность: 32 bits
+             частота: 33MHz
+             возможности: xhci bus_master cap_list
+             конфигурация: driver=xhci_hcd latency=64
+             ресурсы: IRQ:20 память:f0810000-f081ffff
+           *-usbhost:0
+                продукт: xHCI Host Controller
+                производитель: Linux 6.8.0-52-generic xhci-hcd
+                физический ID: 0
+                сведения о шине: usb@1
+                логическое имя: usb1
+                версия: 6.08
+                возможности: usb-2.00
+                конфигурация: driver=hub slots=8 speed=480Mbit/s
+           *-usbhost:1
+                продукт: xHCI Host Controller
+                производитель: Linux 6.8.0-52-generic xhci-hcd
+                физический ID: 1
+                сведения о шине: usb@2
+                логическое имя: usb2
+                версия: 6.08
+                возможности: usb-3.00
+                конфигурация: driver=hub slots=6 speed=5000Mbit/s
+        *-sata
+             описание: SATA controller
+             продукт: 82801HM/HEM (ICH8M/ICH8M-E) SATA Controller [AHCI mode]
+             производитель: Intel Corporation
+             физический ID: d
+             сведения о шине: pci@0000:00:0d.0
+             логическое имя: scsi2
+             версия: 02
+             разрядность: 32 bits
+             частота: 33MHz
+             возможности: sata pm ahci_1.0 bus_master cap_list emulated
+             конфигурация: driver=ahci latency=64
+             ресурсы: IRQ:21 ioport:d240(размер=8) ioport:d248(размер=4) ioport:d250(размер=8) ioport:d258(размер=4) ioport:d260(размер=16) память:f0820000-f0821fff
+           *-disk
+                описание: ATA Disk
+                продукт: VBOX HARDDISK
+                производитель: VirtualBox
+                физический ID: 0.0.0
+                сведения о шине: scsi@2:0.0.0
+                логическое имя: /dev/sda
+                версия: 1.0
+                серийный №: VBaef08c56-988676a3
+                размер: 60GiB (64GB)
+                возможности: gpt-1.00 partitioned partitioned:gpt
+                конфигурация: ansiversion=5 guid=2508a58b-dc4a-4922-a445-0005981a8ddc logicalsectorsize=512 sectorsize=512
+              *-volume:0
+                   описание: BIOS Boot partition
+                   производитель: EFI
+                   физический ID: 1
+                   сведения о шине: scsi@2:0.0.0,1
+                   логическое имя: /dev/sda1
+                   серийный №: 5469915f-c8ac-4987-9cfa-2bcc5703478a
+                   capacity: 1023KiB
+                   возможности: nofs
+              *-volume:1
+                   описание: Windows FAT volume
+                   производитель: mkfs.fat
+                   физический ID: 2
+                   сведения о шине: scsi@2:0.0.0,2
+                   логическое имя: /dev/sda2
+                   логическое имя: /boot/efi
+                   версия: FAT32
+                   серийный №: ec69-a0f1
+                   размер: 510MiB
+                   capacity: 512MiB
+                   возможности: boot fat initialized
+                   конфигурация: FATs=2 filesystem=fat mount.fstype=vfat mount.options=rw,relatime,fmask=0077,dmask=0077,codepage=437,iocharset=iso8859-1,shortname=mixed,errors=remount-ro name=EFI System Partition state=mounted
+              *-volume:2
+                   описание: Том EXT4
+                   производитель: Linux
+                   физический ID: 3
+                   сведения о шине: scsi@2:0.0.0,3
+                   логическое имя: /dev/sda3
+                   логическое имя: /
+                   логическое имя: /var/snap/firefox/common/host-hunspell
+                   версия: 1.0
+                   серийный №: aa21f168-9b14-4a9b-8205-34a9adcefc5e
+                   размер: 59GiB
+                   возможности: journaled extended_attributes large_files huge_files dir_nlink recover 64bit extents ext4 ext2 initialized
+                   конфигурация: created=2024-03-29 21:49:58 filesystem=ext4 lastmountpoint=/ modified=2025-04-01 06:14:00 mount.fstype=ext4 mount.options=ro,noexec,noatime,errors=remount-ro mounted=2025-04-01 06:14:01 state=mounted
+  *-input:0
+       продукт: Power Button
+       физический ID: 1
+       логическое имя: input0
+       логическое имя: /dev/input/event0
+       возможности: platform
+  *-input:1
+       продукт: Sleep Button
+       физический ID: 2
+       логическое имя: input1
+       логическое имя: /dev/input/event1
+       возможности: platform
+  *-input:2
+       продукт: AT Translated Set 2 keyboard
+       физический ID: 3
+       логическое имя: input2
+       логическое имя: /dev/input/event2
+       логическое имя: input2::capslock
+       логическое имя: input2::numlock
+       логическое имя: input2::scrolllock
+       возможности: i8042
+  *-input:3
+       продукт: Video Bus
+       физический ID: 4
+       логическое имя: input4
+       логическое имя: /dev/input/event3
+       возможности: platform
+  *-input:4
+       продукт: ImExPS/2 Generic Explorer Mouse
+       физический ID: 5
+       логическое имя: input5
+       логическое имя: /dev/input/event4
+       логическое имя: /dev/input/mouse0
+       возможности: i8042
+
+
+#lscpu
+veggie@SECOND:~/Desktop$ sudo lscpu
+Архитектура:               x86_64
+  CPU op-mode(s):          32-bit, 64-bit
+  Address sizes:           39 bits physical, 48 bits virtual
+  Порядок байт:            Little Endian
+CPU(s):                    1
+  On-line CPU(s) list:     0
+ID прроизводителя:         GenuineIntel
+  Имя модели:              Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz
+    Семейство ЦПУ:         6
+    Модель:                165
+    Потоков на ядро:       1
+    Ядер на сокет:         1
+    Сокетов:               1
+    Степпинг:              2
+    BogoMIPS:              4985.31
+    Флаги:                 fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge 
+                           mca cmov pat pse36 clflush mmx fxsr sse sse2 ht sysca
+                           ll nx rdtscp lm constant_tsc rep_good nopl xtopology 
+                           nonstop_tsc cpuid pni pclmulqdq monitor ssse3 cx16 pc
+                           id sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx rd
+                           rand hypervisor lahf_lm abm 3dnowprefetch fsgsbase bm
+                           i1 avx2 bmi2 invpcid rdseed clflushopt arat md_clear 
+                           flush_l1d arch_capabilities
+Virtualisation features:   
+  Разработчик гипервизора: Innotek GmbH
+  Тип виртуализации:       полный
+Caches (sum of all):       
+  L1d:                     32 KiB (1 instance)
+  L1i:                     32 KiB (1 instance)
+  L2:                      256 KiB (1 instance)
+  L3:                      8 MiB (1 instance)
+NUMA:                      
+  NUMA node(s):            1
+  NUMA node0 CPU(s):       0
+Vulnerabilities:           
+  Gather data sampling:    Unknown: Dependent on hypervisor status
+  Itlb multihit:           KVM: Mitigation: VMX unsupported
+  L1tf:                    Not affected
+  Mds:                     Not affected
+  Meltdown:                Not affected
+  Mmio stale data:         Vulnerable: Clear CPU buffers attempted, no microcode
+                           ; SMT Host state unknown
+  Reg file data sampling:  Not affected
+  Retbleed:                Vulnerable
+  Spec rstack overflow:    Not affected
+  Spec store bypass:       Vulnerable
+  Spectre v1:              Mitigation; usercopy/swapgs barriers and __user point
+                           er sanitization
+  Spectre v2:              Mitigation; Retpolines; STIBP disabled; RSB filling; 
+                           PBRSB-eIBRS Not affected; BHI Retpoline
+  Srbds:                   Unknown: Dependent on hypervisor status
+  Tsx async abort:         Not affected
+

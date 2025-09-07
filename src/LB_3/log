@@ -1,0 +1,453 @@
+Скрябина София, группа 3385
+
+#who
+veggie@SECOND:~/Desktop/oc/3rdLB$ who
+veggie   tty2         2025-04-05 02:50 (tty2)
+
+#date
+veggie@SECOND:~/Desktop/oc/3rdLB$ date
+Сб 05 апр 2025 02:58:01 +12
+
+#1.1
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./1.1
+Program started at 1744052520.013
+Thread 2 started at 1744052520.013
+Thread 2 working at 1744052520.013 (elapsed: 0.000 sec)
+Thread 1 started at 1744052520.013
+Thread 2 working at 1744052521.014 (elapsed: 1.000 sec)
+Thread 2 working at 1744052522.014 (elapsed: 2.000 sec)
+Sending termination signal at 1744052523.014
+Определяемый пользователем сигнал 1
+
+//Программа создаёт два потока: второй работает в бесконечном цикле, выводя сообщения каждую секунду; первый — через 3 секунды отправляет второму сигнал SIGUSR1 с помощью pthread_kill. Поскольку обработчик сигнала не задан, весь процесс завершается по умолчанию через аварийный механизм
+
+#1.2
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./1.2
+Program started at 1744052446.852
+Thread 2 started at 1744052446.853
+Thread 2 working at 1744052446.853 (elapsed: 0.000 sec)
+Thread 1 started at 1744052446.853
+Thread 2 working at 1744052447.853 (elapsed: 1.000 sec)
+Thread 2 working at 1744052448.853 (elapsed: 2.000 sec)
+Sending termination signal at 1744052449.853
+Thread 2: Signal handler started at 1744052449.853
+Program completed in 3.002 seconds
+
+//В отличие от предыдущей версии, здесь во втором потоке установлен пользовательский обработчик сигнала, который выводит уведомление о срабатывании и завершает поток через pthread_exit(NULL), поэтому main продолжает выполнение и завершает программу с сообщением о времени работы.
+
+#2.1
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./2.1
+Press Ctrl+C
+^C
+Process: Caught SIGINT (once)
+^C
+
+//Программа устанавливает обработчик сигнала SIGINT, который срабатывает при первом нажатии Ctrl+C, выводит сообщение и сразу же восстанавливает поведение по умолчанию (SIG_DFL)
+
+#2.2
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./2.2
+Press Ctrl+C
+Thread working
+^C
+Thread: Caught SIGINT
+^C
+
+//Поток устанавливает свой обработчик SIGINT, при первом нажатии выводит сообщение и завершает поток через pthread_exit, одновременно восстанавливая поведение по умолчанию
+
+#2.3
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./2.3
+Press Ctrl+C 3 times
+^C
+Capture #1 (press 2 to restore)
+^C
+Capture #2 (press 1 to restore)
+^C
+Capture #3 (press 0 to restore)
+Handler restored
+^C
+
+//Обработчик SIGINT считает количество нажатий Ctrl+C, поочерёдно выводит сообщения при каждом нажатии и восстанавливает старый обработчик через sigaction после третьего. Это позволяет настраиваемо управлять реакцией на сигнал в процессе
+
+#2.4
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./2.4
+Press Ctrl+C 3 times
+^C
+Capture #1 (press 2 to restore)
+^C
+Capture #2 (press 1 to restore)
+^C
+Capture #3 (press 0 to restore)
+Thread: handler restored
+^C
+
+//Поток регистрирует обработчик сигнала, считает количество нажатий Ctrl+C, а после третьего — восстанавливает старую обработку и выводит сообщение
+
+#2.5
+//Пример обработчика для сигнала, отпраляемого Ctrl+Z — SIGTSTP
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./2.5
+Press Ctrl+Z
+^Z
+Caught SIGTSTP (Ctrl+Z)
+^Z
+[4]+  Остановлен    ./2.5
+
+//Программа перехватывает сигнал и выводит сообщение. После этого обработчик восстанавливает стандартное поведение сигнала - остановку процесса с выводом системного сообщения
+
+#3.1
+//Программа выводит PID (для простоты использования) и ожидает 15 секунд, на время которых блокирует сигналы SIGUSR1, SIGTERM, SIGINT. Затем блокировка сигнала снимается, а программа восстанавливает стандартные обработчики для сигналов
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./3.1
+PID: 7458
+Signals will be restored in 15 sec
+-USR1 7458
+-TERM 7458
+-SIGINT 7458
+^C
+New INT handler. Signal: 2
+
+Signals restored to default handlers
+Blocking SIGUSR1 (for 15 sec)
+^C
+
+//Первый пример работы с новыми обработчками, выводящим номер сигнала, и последующей блокировкой SIGUSR1 после восстановления (вторая часть программы)
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./3.1
+PID: 7468
+Signals will be restored in 15 sec
+-USR1 7468
+-TERM 7468
+-SIGINT 7468
+
+New USR handler. Signal: 10
+
+Signals restored to default handlers
+Blocking SIGUSR1 (for 15 sec)
+Unblocking SIGUSR1
+Определяемый пользователем сигнал 1
+
+//Пример: после разблокировки сигнал SIGUSR1 отрабатывает по умолчанию
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./3.1
+PID: 7469
+Signals will be restored in 15 sec
+-USR1 7469
+-TERM 7469
+-SIGINT 7469
+
+New TERM handler. Signal: 15
+
+Signals restored to default handlers
+Blocking SIGUSR1 (for 15 sec)
+Завершено
+
+//Остальные сигналы после восстановления действительно работают по умолчанию
+
+#3.2
+//Программа перехватывает SIGINT, SIGTERM, SIGUSR1 и обрабатывает их с задержкой, вызывая паузу в 10 секунд для каждого сигнала. В процессе работы программа использует функцию sigpending() для проверки отложенных сигналов, что позволяет отслеживать очередь сигналов. Сигналы в очереди обрабатываются по возрастанию их номера
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./3.2
+PID: 8489
+Signals will be restored in 20 sec
+-USR1 8489
+-TERM 8489
+-SIGINT 8489
+^C
+Handling 2
+Finished 2
+Pending: 2
+
+Handling 2
+Finished 2
+Pending: 2 15
+
+Handling 2
+Finished 2
+Pending: 10 15
+
+Handling 10
+Finished 10
+Pending: 2 15
+
+Handling 2
+Finished 2
+Pending: 15
+
+Handling 15
+Finished 15
+Pending:
+All signals unblocked
+Default handlers restored
+
+Program finished
+
+#4.1
+//Программа устанавливает обработчик для сигналов в диапазоне от SIGRTMIN до SIGRTMAX, добавляет их в маску сигналов и блокирует все эти сигналы с помощью sigprocmask()
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./4.1
+Unblocking
+Received signal 34
+Received signal 35
+Received signal 44
+Received signal 64
+
+//Сигналы реального времени обрабатываются по порядку их номеров: после разблокировки они обрабатываются от минимального (SIGRTMIN) до максимального (SIGRTMAX), что подтверждается выводом в консоль
+
+#4.2
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./4.2
+Unblocking
+Received signal 1
+Received signal 10
+Received signal 12
+Received signal 34
+Received signal 35
+Received signal 44
+Received signal 64
+
+//Все выбранные сигналы из очереди обрабатываются так же по возрастанию их номера: 1) SIGHUP максимум, 64) SIGRTMAX минимум
+
+#4.3.1
+//Используется очередь сигналов sigqueue(). Программа блокирует сигналы с использованием маски, отправляет несколько сигналов и затем происходит разблокировка
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./4.3.1
+Sending 3 SIGUSR1 and 2 SIGUSR2
+Unblocking
+Received signal 10
+Received signal 12
+
+//Все полученные сигналы обрабатываются единожды при получении, вне зависимости от количества отправлений
+
+#4.3.2
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./4.3.2
+Sending 3 SIGRTMIN+3 and 2 SIGRTMIN+1
+Unblocking
+Received signal 35
+Received signal 35
+Received signal 37
+Received signal 37
+Received signal 37
+
+//Все полученные сигналы реального времени обрабатываются столько раз, сколько были отправлены, хотя их порядок чётко соответствует порядку обработки по возрастанию
+
+#4.3.3
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./4.3.3
+Sending signals
+Unblocking
+Received ord signal 10
+Received ord signal 12
+Received RT signal 35
+Received RT signal 36
+Received RT signal 36
+
+//В смешанной очереди сигналы обрабатываются по возрастанию их номера. RT сигналы сохраняют своё свойство и обрабатываются столько раз, сколько было получены (в данном случае сколько отправлено)
+
+#4.4
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./4.4
+Unblocking
+Processed signal 34 with value 1
+Processed signal 34 with value 3
+Processed signal 34 with value 6
+Processed signal 34 with value 9
+Processed signal 34 with value 12
+
+//При обработке равноприоритетных сигналов, отправленных в очередь через sigqueue(), сигналы обрабатываются в порядке их поступления (FIFO), для наглядности выбраны разные цифры, передающиеся вместе с сигналом
+
+#5.1
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./5.1
+Writer: Msg 0
+Reader: Msg 0
+Writer: Msg 1
+Reader: Msg 1
+Writer: Msg 2
+Reader: Msg 2
+Writer: Msg 3
+Reader: Msg 3
+Writer: Msg 4
+Reader: Msg 4
+
+//Программа демонстрирует синхронизацию между процессами (родительским и дочерним) с использованием разделяемой памяти и семафоров. Писатель (дочерний процесс) записывает сообщения в общую память, защищая доступ семафором (точнее двумя семафорами с разными номерами), а читатель (родительский процесс) выводит их, также синхронизируясь через семафоры
+
+#5.2
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./5.2
+Semaphores: 0.5056 sec
+Mutex+Cond: 0.7383 sec
+MsgQueue: 0.0781 sec
+
+//Тест выполняется для 100000 итераций записи-чтения. Результаты показывают, что очереди сообщений работают быстрее всего (0.0781 сек), так как они оптимизированы для IPC, семафоры медленнее (0.5056 сек) из-за накладных расходов на системные вызовы, а мьютексы с условными переменными самые медленные (0.7383 сек), так как требуют дополнительной координации между процессами
+
+#5.3
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./5.3
+Semaphores (threads): 0.1095 sec
+Mutex+Cond (threads): 0.1443 sec
+MsgQueue (threads): 0.0897 sec
+
+//Программа тестирует синхронизацию между потоками (threads) внутри одного процесса. Здесь семафоры (0.1095 сек) и очереди сообщений (0.0897 сек) работают быстрее мьютексов (0.1443 сек), но разница менее выражена, чем в IPC, так как потоки разделяют память и не требуют межпроцессного взаимодействия
+
+#6.1
+veggie@SECOND:~/Desktop/oc/3rdLB$ ps -aux | grep veggie | head -3
+veggie      2402  0.0  0.2  17980 10624 ?        Ss   09:21   0:01 /lib/systemd/systemd --user
+veggie      2403  0.0  0.1 104360  5596 ?        S    09:21   0:00 (sd-pam)
+veggie      2409  0.0  0.1  39872  6656 ?        S<sl 09:21   0:00 /usr/bin/pipewire
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ cat /etc/passwd | cut -d: -f1 | sort | head -4
+_apt
+avahi
+avahi-autoipd
+backup
+
+//У PIPE односторонняя передача данных, могут использоваться только для передачи данных между связанными процессами, ограниченный размер буфера, ограничение на количество открытых файловых дескрипторов, автоматически закрывается после завершения процессов
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ cat /proc/sys/fs/pipe-max-size
+1048576
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ cat /proc/sys/fs/pipe-user-pages-hard 
+0
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ cat /proc/sys/fs/pipe-user-pages-soft 
+16384
+
+
+//Пример программы. Использует pipe (анонимный канал) для однонаправленной передачи данных между родительским и дочерним процессами
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./6.1
+Child got: Write message
+
+#6.2
+//У FIFO двусторонняя передача, может использоваться между независимыми процессами (но не одновременно), существует отдельно в файловой системе (/tmp/fifo), удаляется вручную (unlink()) и существует неограниченное количество времени.
+
+//Использует FIFO (именованный канал), который существует в файловой системе (/tmp/fifo)
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./6.2
+Child got: Write message
+
+#6.3
+//Message Queue поддерживает типы сообщений (поле msg_type), требует явного управления (создание/удаление через msgget/msgctl), может использоваться между любыми процессами через доступ по ключу
+
+//Использует System V Message Queue для передачи сообщений
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./6.3
+Child got: Write message
+
+#7.1
+//Сокеты работают как на локальной машине, так и в сети. Поддерживают тысячи соединений, однако ограничены числом файловых дескрипторов и зависят от размеров буферов и количества подключений.
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ cat /proc/sys/net/core/somaxconn
+4096
+//Максимальное число входящих соединений
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ cat /proc/sys/net/core/rmem_max
+212992
+//Максимальный размер буфера приёма
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ cat /proc/sys/net/core/wmem_max
+212992
+//Максимальный размер буфера отправки
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ cat /proc/sys/net/ipv4/ip_local_port_range
+32768	60999
+//Диапазон локальных портов.
+
+
+//Программа использует протокол TCP: сервер (socket → bind → listen → accept) ожидает подключения, клиент (connect → write) отправляет сообщения, и их доставка гарантируется
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./7.1
+Client sent: Message 1
+Server received: Message 1
+Client sent: Message 2
+Server received: Message 2
+Client sent: Message 3
+Server received: Message 3
+
+#7.2
+//Программа использует протокол UDP: сервер (socket → bind → recvfrom) принимает датаграммы без установки соединения, клиент (sendto) отправляет данные без гарантий
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./7.2
+Client sent: Message 1
+Server received: Message 1
+Client sent: Message 2
+Server received: Message 2
+Client sent: Message 3
+Server received: Message 3
+
+#7.3
+//Программа сравнивает скорость работы TCP и UDP для большого количества клиентов
+
+vveggie@SECOND:~/Desktop/oc/3rdLB$ ./7.3
+TCP Experiment with 10 clients
+TCP Client 1 sent: TCP Message 1
+TCP Server received message 1: TCP Message 1
+TCP Server received message 2: TCP Message 2
+TCP Client 2 sent: TCP Message 2
+TCP Client 3 sent: TCP Message 3
+TCP Server received message 3: TCP Message 3
+TCP Client 4 sent: TCP Message 4
+TCP Server received message 4: TCP Message 4
+TCP Client 5 sent: TCP Message 5
+TCP Server received message 5: TCP Message 5
+TCP Client 6 sent: TCP Message 6
+TCP Server received message 6: TCP Message 6
+TCP Client 7 sent: TCP Message 7
+TCP Server received message 7: TCP Message 7
+TCP Client 8 sent: TCP Message 8
+TCP Server received message 8: TCP Message 8
+TCP Client 9 sent: TCP Message 9
+TCP Server received message 9: TCP Message 9
+TCP Client 10 sent: TCP Message 10
+TCP Server received message 10: TCP Message 10
+TCP Experiment took 1.019 seconds
+
+UDP Experiment with 10 clients
+UDP Client 1 sent: UDP Message 1
+UDP Server received message 1: UDP Message 1
+UDP Client 2 sent: UDP Message 2
+UDP Server received message 2: UDP Message 2
+UDP Client 3 sent: UDP Message 3
+UDP Server received message 3: UDP Message 3
+UDP Client 4 sent: UDP Message 4
+UDP Server received message 4: UDP Message 4
+UDP Server received message 5: UDP Message 5
+UDP Client 5 sent: UDP Message 5
+UDP Client 6 sent: UDP Message 6
+UDP Server received message 6: UDP Message 6
+UDP Client 7 sent: UDP Message 7
+UDP Server received message 7: UDP Message 7
+UDP Client 8 sent: UDP Message 8
+UDP Server received message 8: UDP Message 8
+UDP Client 9 sent: UDP Message 9
+UDP Server received message 9: UDP Message 9
+UDP Client 10 sent: UDP Message 10
+UDP Server received message 10: UDP Message 10
+UDP Experiment took 1.010 seconds
+
+Time difference (TCP - UDP): 0.010 seconds
+
+//Разница по времени не слишком заметна
+
+veggie@SECOND:~/Desktop/oc/3rdLB$ ./7.3
+TCP Experiment with 1000 clients
+TCP Client 1 sent: TCP Message 1
+TCP Server received message 1: TCP Message 1
+TCP Client 2 sent: TCP Message 2
+TCP Server received message 2: TCP Message 2
+TCP Client 3 sent: TCP Message 3
+TCP Server received message 3: TCP Message 3
+
+...
+TCP Client 999 sent: TCP Message 999
+TCP Server received message 999: TCP Message 999
+TCP Client 1000 sent: TCP Message 1000
+TCP Server received message 1000: TCP Message 1000
+TCP Experiment took 1.507 seconds
+
+UDP Experiment with 1000 clients
+UDP Client 1 sent: UDP Message 1
+UDP Server received message 1: UDP Message 1
+UDP Server received message 2: UDP Message 2
+UDP Client 2 sent: UDP Message 2
+UDP Server received message 3: UDP Message 3
+...
+UDP Server received message 999: UDP Message 999
+UDP Client 999 sent: UDP Message 999
+UDP Server received message 1000: UDP Message 1000
+UDP Client 1000 sent: UDP Message 1000
+UDP Experiment took 1.304 seconds
+
+Time difference (TCP - UDP): 0.203 seconds
+
+//Разница во времени становится гораздо более явной. При большом количестве клиентов и запросов задержка может стать слишком заметной (а в системах реального времени даже такая задержка критична). Однако при протоколе UDP передача данных потеряет в надёжности.
+
